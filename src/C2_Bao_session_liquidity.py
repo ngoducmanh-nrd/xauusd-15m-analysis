@@ -7,7 +7,7 @@ import pandas as pd
 
 
 def run_c2_session_chart(
-    clean_path="data/processed/B3_Bao_data_clean.csv",
+    clean_path="data/processed/B4_Bao_data_clean_gaps.csv",
     chart_path="charts/C2_Bao_session_liquidity.png",
 ):
     if not os.path.exists(clean_path):
@@ -23,6 +23,16 @@ def run_c2_session_chart(
     if "Is_Gap" not in df.columns:
         df["Is_Gap"] = (df.index.to_series().diff() > pd.Timedelta(minutes=15)).astype("int8")
 
+    close_truoc = df["Close"].shift(1)
+    tr_1 = df["High"] - df["Low"]
+    tr_2 = (df["High"] - close_truoc).abs()
+    tr_3 = (df["Low"] - close_truoc).abs()
+    tr_day_du = np.maximum(tr_1, np.maximum(tr_2, tr_3))
+    df["True_Range"] = np.where((df["Is_Gap"] == 1) | close_truoc.isna(), tr_1, tr_day_du)
+
+    so_dong_chu_nhat = int((df.index.dayofweek == 6).sum())
+    df = df[df.index.dayofweek != 6].copy()
+
     gio = df.index.hour
     thu = df.index.dayofweek
 
@@ -33,18 +43,16 @@ def run_c2_session_chart(
     ]
     thu_tu_phien = ["Phiên Á (00h-07h)", "Phiên Âu (08h-14h)", "Phiên Mỹ (15h-23h)"]
     df["Session"] = np.select(dieu_kien_phien, thu_tu_phien, default="Khác")
-
-    close_truoc = df["Close"].shift(1)
-    tr_1 = df["High"] - df["Low"]
-    tr_2 = (df["High"] - close_truoc).abs()
-    tr_3 = (df["Low"] - close_truoc).abs()
-    tr_day_du = np.maximum(tr_1, np.maximum(tr_2, tr_3))
-    df["True_Range"] = np.where((df["Is_Gap"] == 1) | close_truoc.isna(), tr_1, tr_day_du)
-
     df["Hour"] = gio
     df["DayOfWeek"] = thu
 
     print("=== C2: THỐNG KÊ THANH KHOẢN & BIẾN ĐỘNG THEO PHIÊN GIAO DỊCH ===")
+    print(
+        "Giả định múi giờ: Theo múi giờ gốc của dataset từ Kaggle, "
+        "chia Phiên Á (00h-07h), Phiên Âu (08h-14h), Phiên Mỹ (15h-23h)."
+    )
+    print("Số dòng ngày Chủ nhật (dayofweek == 6) đã lọc bỏ:", so_dong_chu_nhat)
+
     thong_ke_phien = (
         df.groupby("Session")[["Volume", "True_Range"]]
         .agg(["count", "mean", "median", "std"])
@@ -59,13 +67,11 @@ def run_c2_session_chart(
 
     nhan_thu = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6"]
     pivot_vol = (
-        df[df["DayOfWeek"] < 5]
-        .pivot_table(index="Hour", columns="DayOfWeek", values="Volume", aggfunc="mean")
+        df.pivot_table(index="Hour", columns="DayOfWeek", values="Volume", aggfunc="mean")
         .reindex(index=range(24), columns=range(5))
     )
     pivot_tr = (
-        df[df["DayOfWeek"] < 5]
-        .pivot_table(index="Hour", columns="DayOfWeek", values="True_Range", aggfunc="mean")
+        df.pivot_table(index="Hour", columns="DayOfWeek", values="True_Range", aggfunc="mean")
         .reindex(index=range(24), columns=range(5))
     )
 
@@ -82,13 +88,13 @@ def run_c2_session_chart(
 
     bp1 = axes[0, 0].boxplot(
         ds_vol,
-        tick_labels=thu_tu_phien,
         patch_artist=True,
         showfliers=False,
         showmeans=True,
         meanprops={"marker": "D", "markerfacecolor": "white", "markeredgecolor": "black"},
         medianprops={"color": "black", "linewidth": 1.8},
     )
+    axes[0, 0].set_xticks([1, 2, 3], labels=thu_tu_phien)
     for patch, color in zip(bp1["boxes"], mau_phien):
         patch.set_facecolor(color)
         patch.set_alpha(0.8)
@@ -98,13 +104,13 @@ def run_c2_session_chart(
 
     bp2 = axes[0, 1].boxplot(
         ds_tr,
-        tick_labels=thu_tu_phien,
         patch_artist=True,
         showfliers=False,
         showmeans=True,
         meanprops={"marker": "D", "markerfacecolor": "white", "markeredgecolor": "black"},
         medianprops={"color": "black", "linewidth": 1.8},
     )
+    axes[0, 1].set_xticks([1, 2, 3], labels=thu_tu_phien)
     for patch, color in zip(bp2["boxes"], mau_phien):
         patch.set_facecolor(color)
         patch.set_alpha(0.8)
