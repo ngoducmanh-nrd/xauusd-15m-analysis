@@ -71,12 +71,13 @@ ax2.scatter([mdd_date], [mdd_val], color="#7f1d1d", zorder=5)
 ax2.annotate(
     f"Max Drawdown: {mdd_val:.2f}%\n({mdd_date.strftime('%m/%Y')})",
     xy=(mdd_date, mdd_val),
-    xytext=(25, -10),
+    xytext=(25, -18),
     textcoords="offset points",
     arrowprops=dict(arrowstyle="->", color="#7f1d1d"),
     fontsize=9,
     color="#7f1d1d",
 )
+ax2.set_ylim(mdd_val - 12, 3)
 ax2.set_ylabel("Drawdown (%)")
 ax2.set_xlabel("Thoi gian")
 ax2.grid(True, alpha=0.3)
