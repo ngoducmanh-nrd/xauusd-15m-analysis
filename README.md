@@ -1,70 +1,33 @@
-# XAU/USD 15m Data Analysis & Processing
+# XAU/USD 15m Data Analysis (Bản Tinh Gọn)
 
-Đồ án phân tích dữ liệu giá vàng khung 15 phút (`XAU_15m_data.csv`) phục vụ báo cáo nháp **11/12/2026** và hạn nộp **15/12/2026**.
+Đồ án phân tích dữ liệu giá vàng khung 15 phút (`XAU_15m_data.csv`) — phiên bản tinh gọn, tập trung vào các kỹ thuật Pandas & Matplotlib đã học trên lớp (`shape`, `isnull`, `duplicated`, `astype` / `category`, `groupby`, `loc` / `iloc`) để dồn trọng tâm cho **Báo cáo & Slide thuyết trình**.
 
-## 1. Thành viên & Phân công (Mỗi người 5 việc - 25%)
-- **Mạnh (Trưởng nhóm):** Quy mô dataset (`A1`), schema (`A2`), nạp dữ liệu & tối ưu bộ nhớ (`B1`), kịch bản/dự báo 2027 (`D4`), báo cáo nháp (`E4`).
-- **Bảo:** Lọc trùng (`B2`), xử lý null & xuất file sạch (`B3`), kiểm toán OHLC & time gap (`B4`), biểu đồ phiên (`C2`), chuẩn hóa pipeline script (`E2`).
-- **Minh:** Thống kê mô tả (`A3`), biểu đồ xu hướng & drawdown (`C1`), phân phối log return (`C3`), volume & ATR-14 (`C4`), benchmark NumPy vs Pandas (`D3`).
-- **Bảo Bảo:** Pitching (`A4`), report số liệu (`D1`), analysis biến động (`D2`), slide nháp (`E3`), slide hoàn thiện (`E1`).
+## 1. Phân công khung mới (4 thành viên)
+- **Mạnh (Nhóm trưởng):** Kiểm tra quy mô (`01_dataset_audit.py`), làm sạch & tối ưu kiểu dữ liệu (`02_clean_and_optimize.py`), tài liệu Schema (`A2`), kịch bản 2027 (`D4`), biên bản nháp (`E4`).
+- **Minh:** Phân tích `groupby` tháng/năm & tìm đỉnh/đáy (`03_monthly_yearly_analysis.py`), vẽ 3 biểu đồ đơn giản (`04_visualize_charts.py`).
+- **Bảo:** Chuẩn hóa pipeline chạy tổng hợp (`main_pipeline.py`) & hỗ trợ kỹ thuật.
+- **Bảo Bảo:** Pitching (`A4`), Report & Analysis (`Report_Simplify.docx`), thiết kế Slide PowerPoint (`Slide_Simplify.pptx`) & thuyết trình.
 
-## 2. Cấu trúc thư mục & Vị trí đặt file dữ liệu (CSV)
-
-> **Lưu ý quan trọng:** Các file `.csv` có dung lượng lớn nên được cấu hình trong `.gitignore` (không push trực tiếp lên GitHub). Sau khi `git clone`, mỗi thành viên tự tải và đặt file CSV vào đúng thư mục bên dưới:
-
+## 2. Cấu trúc thư mục
 ```text
 xauusd-15m-analysis/
 ├── data/
-│   ├── raw/
-│   │   └── XAU_15m_data.csv          <-- ĐẶT FILE CSV GỐC TẠI ĐÂY (tải từ link nhóm/Kaggle)
-│   └── processed/
-│       └── B3_Bao_data_clean.csv     <-- File CSV sạch do Bảo xuất ra (cả nhóm dùng chung)
-├── src/                              <-- Toàn bộ script Python (.py)
-├── charts/                           <-- Ảnh biểu đồ (.png) xuất ra để ghép Slide
-├── docs_slides/                      <-- File Word (.docx) & Slide (.pptx)
-├── requirements.txt
-└── README.md
-
+│   ├── raw/XAU_15m_data.csv          <-- Đặt file CSV gốc tại đây (không push lên Git)
+│   └── processed/xau_15m_clean.csv   <-- File sạch sinh ra sau bước 02
+├── src/
+│   ├── 01_dataset_audit.py           <-- [Xong - Mạnh] shape, isnull, duplicated, iloc
+│   ├── 02_clean_and_optimize.py      <-- [Xong - Mạnh] drop_duplicates, dropna, astype, category
+│   ├── 03_monthly_yearly_analysis.py <-- [Khung - Minh] groupby tháng/năm, loc/idxmax/idxmin
+│   ├── 04_visualize_charts.py        <-- [Khung - Minh] vẽ 3 biểu đồ đường/cột vào charts/
+│   └── main_pipeline.py              <-- [Khung - Bảo] chạy gộp 4 bước
+├── charts/                           <-- Lưu 3 ảnh biểu đồ (.png)
+└── docs_slides/                      <-- Tài liệu Word (.docx) & Slide (.pptx)
 ```
 
-## 3. Quy ước đặt tên file
-
-`[Mã_việc]_[Tên_người]_[Mô_tả].[đuôi]`
-
-Ví dụ: `A1_Manh_dataset_audit.py`, `B3_Bao_data_clean.csv`, `C1_Minh_trend_drawdown.png`.
-
-## 4. Cách khởi tạo môi trường & chạy trên VS Code (PowerShell)
-
-### Bước 1: Tạo môi trường ảo & cài thư viện
-
+## 3. Cách chạy trên VS Code (PowerShell)
 ```powershell
-python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-
+python src/01_dataset_audit.py
+python src/02_clean_and_optimize.py
 ```
-
-*(Nếu PowerShell chặn chạy script, chạy lệnh `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` rồi kích hoạt lại `.venv`).*
-
-### Bước 2: Kiểm tra vị trí file CSV gốc
-
-Đảm bảo file gốc nằm đúng tại:
-`data/raw/XAU_15m_data.csv`
-
-### Bước 3: Chạy script từ thư mục gốc dự án
-
-```powershell
-python src/A1_Manh_dataset_audit.py
-python src/B1_Manh_memory_opt.py
-
-```
-
-## 5. Quy trình Git cho nhóm
-
-```powershell
-git checkout -b ngoducmanh-nrd/a1-b1
-git add .
-git commit -m "feat(A1-B1): kiem tra dataset va toi uu bo nho"
-git push -u origin ngoducmanh-nrd/a1-b1
-
-```
+*(Sau khi Minh & Bảo hoàn thiện `03`, `04`, `main_pipeline.py`, cả nhóm chỉ cần chạy `python src/main_pipeline.py`.)*
