@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURUM · XAU/USD 15m — Slide trình chiếu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090F;
+  --gold:#D9A441;
+  --gold-hi:#F7E08B;
+  --gold-lo:#8A5A0B;
+  --txt:#EDF1F7;
+  --mut:#8E99AC;
+  --up:#34D399;
+  --dn:#F87171;
+  --amb:#FBBF24;
+  --panel:rgba(255,255,255,.045);
+  --line:rgba(255,255,255,.09);
+  --mono:'JetBrains Mono',Consolas,'Cascadia Code',monospace;
+  --disp:'Space Grotesk','Segoe UI',sans-serif;
+  --body:'Inter','Segoe UI',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#04050A;user-select:none;-webkit-user-select:none}
+body{display:flex;align-items:center;justify-content:center;font-family:var(--body);color:var(--txt)}
+a{color:inherit}
+
+/* ============ STAGE 1280x720 ============ */
+#stage{
+  position:relative;width:1280px;height:720px;flex:0 0 auto;
+  background:var(--bg);overflow:hidden;
+  transform-origin:center center;
+}
+.bg-glow{
+  position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1100px 640px at 88% -12%, rgba(217,164,65,.10), transparent 62%),
+    radial-gradient(900px 620px at -8% 112%, rgba(52,100,170,.13), transparent 62%),
+    radial-gradient(1200px 900px at 50% 120%, rgba(10,14,24,0), rgba(4,5,10,.55) 90%);
+}
+.bg-grid{
+  position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.7;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.022) 0 1px, transparent 1px 64px);
+  -webkit-mask-image:radial-gradient(1000px 700px at 50% 40%, #000 30%, transparent 100%);
+          mask-image:radial-gradient(1000px 700px at 50% 40%, #000 30%, transparent 100%);
+}
+
+/* ============ SLIDES ============ */
+.slide{
+  position:absolute;inset:0;z-index:10;
+  display:flex;flex-direction:column;
+  padding:52px 72px 76px;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translateX(56px) scale(.985);
+  transition:opacity .6s ease,transform .6s cubic-bezier(.22,.8,.24,1),visibility .6s;
+}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(0) scale(1)}
+
+/* staggered reveal */
+.rv{opacity:0;transform:translateY(26px)}
+.slide.active .rv{animation:rise .85s cubic-bezier(.16,.8,.24,1) forwards}
+@keyframes rise{to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{to{opacity:1}}
+
+/* ============ TYPO ============ */
+.kicker{
+  font-family:var(--mono);font-size:12px;font-weight:500;
+  letter-spacing:.42em;text-transform:uppercase;color:var(--gold);
+}
+.h2{font-family:var(--disp);font-size:42px;font-weight:700;line-height:1.05;letter-spacing:-.01em}
+.h2 .gold{
+  background:linear-gradient(160deg,#F9ECC0 10%,#E9C662 55%,#B8860B 95%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hsub{font-size:15px;color:var(--mut);margin-top:8px}
+.head{margin-bottom:26px;display:flex;flex-direction:column;gap:10px}
+.head .bar{width:46px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold-hi),var(--gold-lo));box-shadow:0 0 14px rgba(217,164,65,.5)}
+
+.gold-txt{
+  background:linear-gradient(180deg,#F9ECC0 0%,#E9C662 45%,#A8791C 92%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.mono{font-family:var(--mono)}
+
+/* ============ CARDS ============ */
+.glass{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:18px;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.gold-card{
+  background:linear-gradient(160deg, rgba(217,164,65,.07), rgba(217,164,65,.02));
+  border:1px solid rgba(217,164,65,.34);
+  border-radius:18px;
+  box-shadow:0 0 42px rgba(217,164,65,.16), inset 0 0 34px rgba(217,164,65,.04);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.chart-card{
+  flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
+  background:#0A0E18;
+  border:1px solid rgba(217,164,65,.32);
+  border-radius:18px;padding:16px;
+  box-shadow:0 0 46px rgba(217,164,65,.15), 0 24px 60px rgba(0,0,0,.45);
+}
+.chart-card img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#fff}
+
+/* ============ LAYOUT HELPERS ============ */
+.body{flex:1;min-height:0;display:flex;gap:28px}
+.grow{flex:1;min-height:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px;flex:1;min-height:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;flex:1;min-height:0;align-items:stretch}
+.col{display:flex;flex-direction:column;gap:14px;justify-content:center;min-height:0}
+.calls{width:332px;flex:0 0 auto;display:flex;flex-direction:column;gap:12px;justify-content:center}
+
+/* callout */
+.co{
+  border-left:3px solid var(--gold);border-radius:0 14px 14px 0;
+  background:var(--panel);padding:11px 16px;
+  display:flex;flex-direction:column;gap:3px;
+}
+.co .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.24em;color:var(--mut);text-transform:uppercase}
+.co .v{font-family:var(--mono);font-size:28px;font-weight:700;line-height:1.1;color:var(--txt)}
+.co .v small{font-size:15px;font-weight:500;color:var(--mut)}
+.co .d{font-size:12.5px;color:var(--mut)}
+.co.up{border-left-color:var(--up);box-shadow:inset 0 0 30px rgba(52,211,153,.05)}
+.co.dn{border-left-color:var(--dn);box-shadow:inset 0 0 30px rgba(248,113,113,.05)}
+.co.big .v{font-size:40px}
+.co.big .v{color:var(--gold-hi)}
+
+/* stat strip */
+.stat-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  border:1px solid var(--line);border-radius:16px;padding:16px 34px;margin-top:26px;
+  background:var(--panel);backdrop-filter:blur(10px);
+}
+.sstat{display:flex;flex-direction:column;gap:2px;align-items:center}
+.sstat .n{font-family:var(--mono);font-size:30px;font-weight:700;color:var(--gold-hi)}
+.sstat .l{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--mut)}
+.sep{width:1px;height:38px;background:var(--line)}
+
+/* ============ CHROME (footer) ============ */
+.brand{
+  position:absolute;top:26px;right:64px;z-index:60;
+  display:flex;align-items:center;gap:9px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--mut);
+}
+.brand .bdot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.chrome{
+  position:absolute;left:0;right:0;bottom:0;height:46px;z-index:60;
+  display:flex;align-items:center;gap:22px;padding:0 28px 0 32px;
+}
+.hint{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;color:var(--mut);white-space:nowrap}
+.ptrack{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
+.pfill{height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,var(--gold-lo),var(--gold-hi));box-shadow:0 0 10px rgba(217,164,65,.6);transition:width .45s ease}
+.counter{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--mut)}
+.navbtn{
+  width:34px;height:34px;border-radius:10px;cursor:pointer;
+  background:var(--panel);border:1px solid var(--line);color:var(--txt);
+  font-size:16px;line-height:1;transition:.2s;font-family:var(--mono);
+}
+.navbtn:hover{border-color:var(--gold);color:var(--gold-hi);box-shadow:0 0 16px rgba(217,164,65,.35)}
+
+/* ============ SLIDE 1 : COVER ============ */
+.cover-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px}
+.cover-wrap .kicker{display:flex;align-items:center;gap:16px}
+.cover-wrap .kicker::before,.cover-wrap .kicker::after{content:"";width:54px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+.cover-wrap .kicker::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.display{
+  font-family:var(--disp);font-weight:700;font-size:158px;line-height:.95;letter-spacing:.01em;
+  background:linear-gradient(180deg,#FBF0C9 0%,#EFD077 38%,#C99A2E 72%,#7C5410 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 44px rgba(217,164,65,.28));
+}
+.sub{font-size:19px;color:#C7CFDD;line-height:1.55;font-weight:400}
+.sub b{color:var(--gold-hi);font-weight:600}
+.team{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:var(--mut)}
+.team .tdot{width:6px;height:6px;border-radius:50%;background:var(--up);box-shadow:0 0 10px var(--up)}
+.cover-stats{
+  display:flex;gap:0;margin-bottom:26px;z-index:5;
+  border:1px solid rgba(217,164,65,.25);border-radius:16px;overflow:hidden;
+  background:rgba(10,13,22,.6);backdrop-filter:blur(10px);
+}
+.cs{display:flex;flex-direction:column;gap:2px;align-items:center;padding:13px 40px;border-right:1px solid rgba(217,164,65,.18)}
+.cs:last-child{border-right:none}
+.cs .num{font-family:var(--mono);font-size:26px;font-weight:700;color:var(--gold-hi)}
+.cs .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.32em;color:var(--mut)}
+.price-line{position:absolute;left:0;right:0;bottom:46px;width:100%;height:190px;z-index:2;opacity:0;animation:fadeIn 1.4s .7s ease forwards}
+.price-path{
+  fill:none;stroke:url(#goldGrad);stroke-width:2.4;stroke-linecap:round;
+  stroke-dasharray:2400;stroke-dashoffset:2400;
+  animation:draw 3s .8s cubic-bezier(.3,.2,.2,1) forwards;
+}
+@keyframes draw{to{stroke-dashoffset:0}}
+.price-area{fill:url(#areaGrad);opacity:0;animation:fadeIn 1.6s 1.6s ease forwards}
+.price-dot{fill:var(--gold-hi)}
+.price-dot-halo{fill:var(--gold-hi);opacity:.25;animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.15}50%{opacity:.45}}
+
+/* ============ SLIDE 2 : WHY ============ */
+.why-card{padding:30px 28px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.why-card::after{
+  content:"";position:absolute;top:-40px;right:-40px;width:150px;height:150px;border-radius:50%;
+  background:radial-gradient(circle, rgba(217,164,65,.14), transparent 70%);pointer-events:none;
+}
+.why-card .idx{font-family:var(--mono);font-size:11px;letter-spacing:.3em;color:var(--gold)}
+.why-card h3{font-family:var(--disp);font-size:23px;font-weight:700}
+.why-card p{font-size:14.5px;line-height:1.6;color:var(--mut);flex:1}
+.why-card .foot{font-family:var(--mono);font-size:12px;color:var(--gold-hi);border-top:1px dashed rgba(255,255,255,.1);padding-top:12px}
+
+/* ============ SLIDE 3 : DATASET ============ */
+.file-card{padding:26px 28px;display:flex;flex-direction:column;gap:16px}
+.file-card .fname{font-family:var(--mono);font-size:19px;font-weight:700;color:var(--gold-hi)}
+.frow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px}
+.frow .k{color:var(--mut);font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.frow .v{font-family:var(--mono);font-size:14.5px;color:var(--txt);text-align:right}
+.tl{position:relative;height:26px;border-radius:13px;background:rgba(255,255,255,.06);overflow:hidden;border:1px solid var(--line)}
+.tlfill{
+  position:absolute;inset:0;width:0;border-radius:13px;
+  background:linear-gradient(90deg,var(--gold-lo),var(--gold-hi));
+  box-shadow:0 0 18px rgba(217,164,65,.55);
+}
+.slide.active .tlfill{width:100%;transition:width 1.8s .6s cubic-bezier(.2,.7,.2,1)}
+.tlabels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--mut);margin-top:8px}
+.schema{width:100%;border-collapse:collapse;font-size:13.5px}
+.schema th{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);
+  text-align:left;padding:0 14px 12px;border-bottom:1px solid rgba(217,164,65,.3);
+}
+.schema td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13.5px}
+.schema td.c{font-family:var(--mono);font-weight:700;color:var(--gold-hi)}
+.schema td.t{font-family:var(--mono);font-size:12px;color:#A9B6CC}
+.schema td.t .ar{color:var(--gold);padding:0 6px}
+.schema tr:last-child td{border-bottom:none}
+.schema .means{font-size:12px;color:var(--mut)}
+
+/* ============ SLIDE 4 : TERMINAL ============ */
+.term{flex:1.25;min-height:0;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;
+  background:#090C14;border:1px solid rgba(217,164,65,.28);box-shadow:0 0 40px rgba(217,164,65,.12)}
+.term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:rgba(255,255,255,.04);border-bottom:1px solid var(--line)}
+.tdot{width:11px;height:11px;border-radius:50%}
+.tdot.r{background:#F87171}.tdot.y{background:#FBBF24}.tdot.g{background:#34D399}
+.term-bar .f{flex:1;text-align:center;font-family:var(--mono);font-size:12px;color:var(--mut);letter-spacing:.1em}
+.term-body{flex:1;padding:16px 20px;overflow:hidden;display:flex;flex-direction:column;gap:7px;font-family:var(--mono);font-size:13px}
+.tline{display:flex;align-items:baseline;gap:8px;opacity:0;transform:translateY(8px)}
+.tline.show{opacity:1;transform:none;transition:opacity .32s,transform .32s}
+.tstep{color:#7C8BA5}
+.tname{color:#C7CFDD}
+.tdots{flex:1;border-bottom:1px dotted rgba(255,255,255,.13);transform:translateY(-3px)}
+.tstatus{color:var(--up);font-weight:700}
+.ttime{color:#64748B;font-size:11.5px}
+.tline.sum .tname{color:var(--gold-hi);font-weight:700}
+.tline.sum .tstatus{color:var(--gold-hi)}
+.tline.cmd{color:#8E99AC}
+.term-side{flex:0 0 296px;display:flex;flex-direction:column;gap:16px}
+.ok-card{padding:24px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.ok-card .big{font-family:var(--mono);font-size:58px;font-weight:700;color:var(--gold-hi);line-height:1}
+.ok-card .big small{font-size:24px;color:var(--mut)}
+.ok-card .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--mut)}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#C7CFDD;border:1px solid var(--line);
+  background:var(--panel);border-radius:99px;padding:7px 12px}
+.chip.good{border-color:rgba(52,211,153,.4);color:var(--up)}
+
+/* ============ SLIDE 5 : MEMORY ============ */
+.gauge{padding:26px 28px;display:flex;flex-direction:column;gap:18px}
+.gauge h3{font-family:var(--disp);font-size:21px;font-weight:700}
+.bar-row{display:flex;flex-direction:column;gap:7px}
+.bar-row .lbl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11.5px;color:var(--mut);letter-spacing:.14em}
+.bar-row .lbl b{color:var(--txt);font-weight:700}
+.bar{height:14px;border-radius:8px;background:rgba(255,255,255,.06);overflow:hidden;border:1px solid var(--line)}
+.fill{height:100%;border-radius:8px;width:0}
+.fill.gold{background:linear-gradient(90deg,var(--gold-lo),var(--gold-hi));box-shadow:0 0 16px rgba(217,164,65,.5)}
+.fill.gray{background:linear-gradient(90deg,#39404F,#5A6376)}
+.slide.active .fill{transition:width 1.6s .5s cubic-bezier(.2,.7,.2,1)}
+.slide.active .fill.w100{width:100%}
+.slide.active .fill.w27{width:26.7%}
+.save-badge{
+  display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;border-radius:14px;
+  background:linear-gradient(160deg, rgba(52,211,153,.12), rgba(52,211,153,.03));
+  border:1px solid rgba(52,211,153,.35);font-family:var(--mono);font-size:30px;font-weight:700;color:var(--up);
+  box-shadow:0 0 30px rgba(52,211,153,.12);
+}
+.save-badge small{font-size:13px;color:var(--mut);font-weight:400}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.badge{padding:20px 22px;display:flex;flex-direction:column;gap:6px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.badge .n{font-family:var(--mono);font-size:32px;font-weight:700;color:var(--gold-hi)}
+.badge .n small{font-size:15px;color:var(--mut);font-weight:500}
+.badge .l{font-size:12.5px;color:var(--mut);line-height:1.5}
+.badge .l b{color:#C7CFDD;font-weight:600}
+.badge.alert{border-color:rgba(248,113,113,.35)}
+.badge.alert .n{color:var(--dn)}
+
+/* ============ SLIDE 7 : SESSIONS ============ */
+.sess-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:16px}
+.sess{padding:14px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);
+  border-top:3px solid #4C78A8;display:flex;flex-direction:column;gap:6px;position:relative}
+.sess.eu{border-top-color:#F58518}
+.sess.us{border-top-color:#E45756;border-left-color:rgba(228,87,86,.5);border-right-color:rgba(228,87,86,.5);border-bottom-color:rgba(228,87,86,.5);box-shadow:0 0 26px rgba(228,87,86,.16)}
+.sess .nm{font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--mut)}
+.sess .vs{display:flex;gap:18px;font-family:var(--mono);font-size:13px;color:#C7CFDD}
+.sess .vs b{color:var(--gold-hi);font-size:15px}
+.sess .tag{position:absolute;top:-9px;right:12px;font-family:var(--mono);font-size:9px;letter-spacing:.22em;
+  background:linear-gradient(90deg,#E45756,#F87171);color:#0B0E16;font-weight:700;padding:3px 8px;border-radius:99px}
+.peak-note{margin-top:12px;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:10px}
+.peak-note b{color:var(--gold-hi);font-family:var(--mono)}
+
+/* ============ SLIDE 10 : BENCH ============ */
+.brow{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.brow .m{width:196px;font-family:var(--mono);font-size:12.5px;color:#C7CFDD}
+.brow .bar{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.05);overflow:hidden}
+.brow .fill2{height:100%;border-radius:6px}
+.brow .t{width:86px;text-align:right;font-family:var(--mono);font-size:13px;font-weight:700}
+.bench-big{font-family:var(--mono);font-size:64px;font-weight:700;line-height:1;color:var(--gold-hi)}
+.bench-big small{font-size:20px;color:var(--mut);font-weight:500;display:block;margin-top:8px}
+
+/* ============ SLIDE 11 : LIVE CODING ============ */
+.editor{flex:1.2;min-height:0;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;
+  background:#0A0D15;border:1px solid rgba(217,164,65,.3);box-shadow:0 0 44px rgba(217,164,65,.14)}
+.editor-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;background:rgba(255,255,255,.045);border-bottom:1px solid var(--line)}
+.editor-bar .fn{flex:1;text-align:center;font-family:var(--mono);font-size:12px;color:var(--mut)}
+.editor-bar .lang{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--gold);border:1px solid rgba(217,164,65,.4);border-radius:6px;padding:3px 8px}
+.codeview{
+  flex:1;margin:0;padding:20px 24px;overflow:hidden;
+  font-family:var(--mono);font-size:15.5px;line-height:1.72;color:#D7DFEE;white-space:pre;text-align:left;
+}
+.codeview .k{color:#F472B6}.codeview .f{color:#FBBF24}.codeview .n{color:#38BDF8}
+.codeview .v{color:#93C5FD}.codeview .c{color:#5B6B82;font-style:italic}
+.caret{display:inline-block;width:9px;height:1.15em;background:var(--gold-hi);vertical-align:text-bottom;
+  margin-left:2px;box-shadow:0 0 12px rgba(247,224,139,.7);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.bench-panel{flex:0 0 300px;display:flex;flex-direction:column;gap:14px}
+.bench-panel .rows{display:flex;flex-direction:column;gap:10px}
+.bench-panel .brow{opacity:0;transform:translateX(18px)}
+.bench-panel .brow.show{opacity:1;transform:none;transition:.5s}
+.bench-panel .brow .m{width:auto;flex:1}
+.bench-panel .brow .t{width:auto}
+.fill2.red{background:linear-gradient(90deg,#7F1D1D,#F87171)}
+.fill2.amber{background:linear-gradient(90deg,#92400E,#FBBF24)}
+.fill2.green{background:linear-gradient(90deg,#065F46,#34D399)}
+.bench-ok{opacity:0;transition:.6s;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;color:var(--up);
+  border:1px solid rgba(52,211,153,.35);background:rgba(52,211,153,.07);border-radius:12px;padding:12px 14px}
+.bench-panel.done .bench-ok{opacity:1}
+
+/* ============ SLIDE 12 : SCENARIOS ============ */
+.scen{padding:26px 26px;display:flex;flex-direction:column;gap:14px;border-radius:18px;position:relative;overflow:hidden;
+  background:var(--panel);border:1px solid var(--line)}
+.scen .tag2{font-family:var(--mono);font-size:10px;letter-spacing:.3em;padding:5px 12px;border-radius:99px;align-self:flex-start}
+.scen h3{font-family:var(--disp);font-size:23px;font-weight:700}
+.scen p{font-size:14px;line-height:1.62;color:var(--mut)}
+.scen p b{color:#C7CFDD}
+.scen .arrow{font-family:var(--mono);font-size:12px;color:var(--mut);letter-spacing:.2em}
+.scen.base{border-color:rgba(217,164,65,.4);box-shadow:0 0 34px rgba(217,164,65,.14)}
+.scen.base .tag2{background:rgba(217,164,65,.14);color:var(--gold-hi)}
+.scen.bull{border-color:rgba(52,211,153,.4);box-shadow:0 0 34px rgba(52,211,153,.13)}
+.scen.bull .tag2{background:rgba(52,211,153,.14);color:var(--up)}
+.scen.bear{border-color:rgba(248,113,113,.4);box-shadow:0 0 34px rgba(248,113,113,.12)}
+.scen.bear .tag2{background:rgba(248,113,113,.14);color:var(--dn)}
+.disclaimer{margin-top:16px;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:10px}
+.disclaimer b{color:var(--gold);font-family:var(--mono)}
+
+/* ============ SLIDE 13 : OUTRO + QR ============ */
+.sum-list{display:flex;flex-direction:column;gap:16px;justify-content:center}
+.sitem{display:flex;gap:16px;align-items:flex-start}
+.sitem .diamond{color:var(--gold);font-size:14px;line-height:1.6;text-shadow:0 0 12px rgba(217,164,65,.8)}
+.sitem p{font-size:16px;line-height:1.55;color:#C7CFDD}
+.sitem p b{color:var(--gold-hi);font-family:var(--mono);font-weight:700}
+.qr-card{padding:28px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;justify-content:center}
+.qrbox{background:#fff;border-radius:14px;padding:14px;box-shadow:0 0 44px rgba(217,164,65,.3)}
+.qrbox svg{display:block;width:172px;height:172px}
+.qr-url{font-family:var(--mono);font-size:12.5px;color:var(--gold-hi);word-break:break-all}
+.qr-note{font-size:12.5px;color:var(--mut)}
+.thanks{margin-top:20px;text-align:center;font-family:var(--disp);font-size:21px;color:#C7CFDD}
+.thanks b{color:var(--gold-hi)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg-glow"></div>
+  <div class="bg-grid"></div>
+  <div class="brand"><span class="bdot"></span>XAU/USD · M15 · 2004–2026</div>
+
+  <!-- ================= SLIDE 1 · COVER ================= -->
+  <section class="slide active" data-i="0">
+    <div class="cover-wrap">
+      <div class="kicker rv">Đồ án phân tích dữ liệu · Báo cáo cuối kỳ</div>
+      <h1 class="display rv">AURUM</h1>
+      <p class="sub rv">Phân tích xu hướng, biến động &amp; thanh khoản giá vàng <b>XAU/USD</b> trên khung <b>15 phút</b><br>giai đoạn <b>2004 → 2026</b> — nhìn 22 năm qua từng cây nến</p>
+      <div class="team rv"><span class="tdot"></span>MẠNH · BẢO · MINH · BẢO BẢO &nbsp;|&nbsp; BÁO CÁO NHÁP 11/12/2026</div>
+    </div>
+    <svg class="price-line" viewBox="0 0 1200 190" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#8A5A0B"/><stop offset=".55" stop-color="#D9A441"/><stop offset="1" stop-color="#F7E08B"/>
+        </linearGradient>
+        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#D9A441" stop-opacity=".28"/><stop offset="1" stop-color="#D9A441" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path class="price-area" d="M0 168 C60 166 110 152 160 156 C210 160 250 126 310 130 C370 134 420 96 480 100 C540 104 600 72 660 78 C720 84 780 54 840 60 C900 66 960 38 1020 42 C1080 46 1140 24 1200 18 L1200 190 L0 190 Z"/>
+      <path class="price-path" d="M0 168 C60 166 110 152 160 156 C210 160 250 126 310 130 C370 134 420 96 480 100 C540 104 600 72 660 78 C720 84 780 54 840 60 C900 66 960 38 1020 42 C1080 46 1140 24 1200 18"/>
+      <circle class="price-dot-halo" cx="1200" cy="18" r="12"/>
+      <circle class="price-dot" cx="1200" cy="18" r="5"/>
+    </svg>
+    <div class="cover-stats rv">
+      <div class="cs"><span class="num" data-cv="494235">0</span><span class="lbl">NẾN 15 PHÚT</span></div>
+      <div class="cs"><span class="num" data-cv="22">0</span><span class="lbl">NĂM DỮ LIỆU</span></div>
+      <div class="cs"><span class="num" data-cv="24.42" data-d="2">0</span><span class="lbl">MB CSV GỐC</span></div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 2 · WHY ================= -->
+  <section class="slide" data-i="1">
+    <div class="head rv">
+      <div class="kicker">Đặt vấn đề</div>
+      <div class="h2">Vì sao <span class="gold">vàng</span> — và vì sao <span class="gold">15 phút</span>?</div>
+      <div class="hsub">Tài sản 5.000 năm tuổi, soi dưới lăng kính dữ liệu tần suất cao</div>
+    </div>
+    <div class="grid3 rv">
+      <div class="glass why-card">
+        <div class="idx">01</div>
+        <h3>Tài sản trú ẩn</h3>
+        <p>Vàng hút dòng tiền mỗi khi bất ổn địa chính trị, lạm phát leo thang hay niềm tin vào tiền tệ pháp định suy yếu. Không phát hành thêm, không vỡ nợ.</p>
+        <div class="foot">+1.365% trong 22 năm →</div>
+      </div>
+      <div class="glass why-card">
+        <div class="idx">02</div>
+        <h3>Chu kỳ vĩ mô</h3>
+        <p>Giá vàng nhạy cảm với lãi suất thực, sức mạnh USD và chính sách tiền tệ các NHTW lớn — mỗi chu kỳ để lại dấu vân tay rõ rệt trên đồ thị.</p>
+        <div class="foot">3 đợt sóng tăng lớn: 2011 · 2020 · 2025 →</div>
+      </div>
+      <div class="glass why-card">
+        <div class="idx">03</div>
+        <h3>Vi mô 15 phút</h3>
+        <p>Khung M15 phơi bày nhịp thanh khoản theo từng giờ, từng phiên Á – Âu – Mỹ — thứ mà dữ liệu ngày không bao giờ nhìn thấy.</p>
+        <div class="foot">494.235 cây nến để soi →</div>
+      </div>
+    </div>
+    <div class="stat-strip rv">
+      <div class="sstat"><span class="n">22</span><span class="l">NĂM DỮ LIỆU</span></div>
+      <div class="sep"></div>
+      <div class="sstat"><span class="n">494.235</span><span class="l">CÂY NẾN</span></div>
+      <div class="sep"></div>
+      <div class="sstat"><span class="n">6</span><span class="l">CỘT OHLCV</span></div>
+      <div class="sep"></div>
+      <div class="sstat"><span class="n">0</span><span class="l">DÒNG LỖI</span></div>
+      <div class="sep"></div>
+      <div class="sstat"><span class="n">3</span><span class="l">PHIÊN Á·ÂU·MỸ</span></div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 3 · DATASET ================= -->
+  <section class="slide" data-i="2">
+    <div class="head rv">
+      <div class="kicker">Mảng A · Tổng quan dữ liệu</div>
+      <div class="h2">Dataset &amp; <span class="gold">Schema</span></div>
+      <div class="hsub">XAU_15m_data.csv — nguồn Kaggle · phân tách <span class="mono" style="color:#C7CFDD">;</span> · ngày dạng YYYY.MM.DD HH:MM</div>
+    </div>
+    <div class="grid2 rv">
+      <div class="col">
+        <div class="glass file-card">
+          <div class="fname">▸ XAU_15m_data.csv</div>
+          <div class="frow"><span class="k">Dung lượng</span><span class="v">24.42 MB</span></div>
+          <div class="frow"><span class="k">Quy mô</span><span class="v">494.235 dòng × 6 cột</span></div>
+          <div class="frow"><span class="k">Khoảng thời gian</span><span class="v">11/06/2004 → 30/01/2026</span></div>
+          <div class="frow"><span class="k">Chuẩn yêu cầu</span><span class="v">≥ 10.000 dòng · <b style="color:var(--up)">ĐẠT</b></span></div>
+          <div class="tl"><div class="tlfill"></div></div>
+          <div class="tlabels"><span>2004</span><span>≈ 22 năm · 7.886 ngày</span><span>2026</span></div>
+        </div>
+        <div class="glass" style="padding:16px 20px;display:flex;justify-content:space-between;gap:14px">
+          <div class="sstat" style="align-items:flex-start"><span class="n" style="font-size:22px">1.425,55</span><span class="l">MEAN CLOSE</span></div>
+          <div class="sstat" style="align-items:flex-start"><span class="n" style="font-size:22px">1.305,94</span><span class="l">MEDIAN CLOSE</span></div>
+          <div class="sstat" style="align-items:flex-start"><span class="n" style="font-size:22px">629</span><span class="l">MEDIAN VOLUME</span></div>
+        </div>
+      </div>
+      <div class="glass" style="padding:22px 26px;display:flex;flex-direction:column;justify-content:center">
+        <table class="schema">
+          <thead><tr><th>Cột</th><th>Kiểu gốc → tối ưu</th><th>Ý nghĩa</th></tr></thead>
+          <tbody>
+            <tr><td class="c">Date</td><td class="t">object <span class="ar">→</span> datetime64</td><td>Thời điểm mở nến 15 phút</td></tr>
+            <tr><td class="c">Open</td><td class="t">float64 <span class="ar">→</span> float32</td><td>Giá mở cửa</td></tr>
+            <tr><td class="c">High</td><td class="t">float64 <span class="ar">→</span> float32</td><td>Giá cao nhất nến</td></tr>
+            <tr><td class="c">Low</td><td class="t">float64 <span class="ar">→</span> float32</td><td>Giá thấp nhất nến</td></tr>
+            <tr><td class="c">Close</td><td class="t">float64 <span class="ar">→</span> float32</td><td>Giá đóng cửa</td></tr>
+            <tr><td class="c">Volume</td><td class="t">int64 <span class="ar">→</span> int32</td><td>Khối lượng giao dịch</td></tr>
+          </tbody>
+        </table>
+        <div class="means" style="margin-top:14px">Mỗi dòng = 1 cây nến giao dịch 15 phút của cặp XAU/USD (vàng giao ngay, USD).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 4 · PIPELINE ================= -->
+  <section class="slide" data-i="3">
+    <div class="head rv">
+      <div class="kicker">Mảng E · Pipeline tổng hợp</div>
+      <div class="h2">Một lệnh — <span class="gold">10 bước</span> phân tích</div>
+      <div class="hsub">E2_Bao_main_pipeline.py · chạy thật trên máy, kết quả thật dưới đây</div>
+    </div>
+    <div class="body rv">
+      <div class="term" id="term">
+        <div class="term-bar">
+          <span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>
+          <span class="f">E2_Bao_main_pipeline.py — python src/E2_Bao_main_pipeline.py</span>
+        </div>
+        <div class="term-body">
+          <div class="tline cmd"><span class="tstep">$</span><span class="tname">python src/E2_Bao_main_pipeline.py</span></div>
+          <div class="tline"><span class="tstep">[1.1]</span><span class="tname">Kiểm tra quy mô dataset — A1</span><span class="tdots"></span><span class="tstatus">[OK]</span><span class="ttime">1.32s</span></div>
+          <div class="tline"><span class="tstep">[1.2]</span><span class="tname">Tối ưu bộ nhớ RAM — B1</span><span class="tdots"></span><span class="tstatus">[OK]</span><span class="ttime">1.17s</span></div>
+          <div class="tline"><span class="tstep">[2.1]</span><span class="tname">Lọc trùng &amp; xuất file sạch — B2·B3</span><span class="tdots"></span><span class="tstatus">[OK]</span><span class="ttime">2.84s</span></div>
+          <div class="tline"><span class="tstep">[2.2]</span><span class="tname">Kiểm toán OHLC &amp; gắn cờ gap — B4</span><span class="tdots"></span><span class="tstatus">[OK]</span><span class="ttime">2.76s</span></div>
+          <div class="tline"><span class="tstep">[3.0]</span><span class="tname">Thống kê mô tả — A3</span><span class="tdots"></span><span class="tstatus">[OK]</span><span class="ttime">1.12s</span></div>
+          <div class="tline"><span class="tstep">[4.1]</span><span class="tname">Xu hướng &amp; Max Drawdown — C1</span><span class="tdots"></span><span class="tstatus">[OK]</span><span class="ttime">2.83s</span></div>
+          <div class="tline"><span class="tstep">[4.2]</span><span class="tname">Thanh khoản theo phiên — C2</span><span class="tdots"></span><span class="tstatus">[OK]</span><span class="ttime">2.68s</span></div>
+          <div class="tline"><span class="tstep">[4.3]</span><span class="tname">Phân phối Log Return — C3</span><span class="tdots"></span><span class="tstatus">[OK]</span><span class="ttime">2.29s</span></div>
+          <div class="tline"><span class="tstep">[4.4]</span><span class="tname">Đột biến Volume &amp; ATR-14 — C4</span><span class="tdots"></span><span class="tstatus">[OK]</span><span class="ttime">2.46s</span></div>
+          <div class="tline"><span class="tstep">[5.0]</span><span class="tname">Benchmark NumPy vs Pandas — D3</span><span class="tdots"></span><span class="tstatus">[OK]</span><span class="ttime">5.96s</span></div>
+          <div class="tline sum"><span class="tstep">✓</span><span class="tname">TỔNG KẾT — 10/10 bước thành công · 0 lỗi · 0 bỏ qua</span><span class="tdots"></span><span class="tstatus">25.43s</span></div>
+        </div>
+      </div>
+      <div class="term-side">
+        <div class="gold-card ok-card">
+          <div class="big"><span data-cv="10">0</span><small>/10</small></div>
+          <div class="lbl">BƯỚC THÀNH CÔNG</div>
+        </div>
+        <div class="glass ok-card">
+          <div class="big" style="font-size:40px"><span data-cv="25.43" data-d="2">0</span><small style="font-size:16px">s</small></div>
+          <div class="lbl">TỔNG THỜI GIAN CHẠY</div>
+        </div>
+        <div class="glass" style="padding:16px">
+          <div class="chip-row">
+            <span class="chip good">✓ 0 trùng</span><span class="chip good">✓ 0 NaN</span>
+            <span class="chip good">✓ 0 vi phạm OHLC</span><span class="chip">8.520 gap</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 5 · MEMORY ================= -->
+  <section class="slide" data-i="4">
+    <div class="head rv">
+      <div class="kicker">Mảng B · Làm sạch &amp; tối ưu</div>
+      <div class="h2">Bộ nhớ <span class="gold">−73,3%</span> — dữ liệu <span class="gold">sạch 100%</span></div>
+      <div class="hsub">B1: ép kiểu thông minh · B2–B4: kiểm toán chất lượng từng cây nến</div>
+    </div>
+    <div class="grid2 rv">
+      <div class="col">
+        <div class="glass gauge">
+          <h3>B1 — Tối ưu bộ nhớ RAM</h3>
+          <div class="bar-row">
+            <div class="lbl"><span>TRƯỚC · float64 / int64 / object</span><b>49.49 MB</b></div>
+            <div class="bar"><div class="fill gray w100"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="lbl"><span>SAU · float32 / int32 / datetime64</span><b style="color:var(--gold-hi)">13.20 MB</b></div>
+            <div class="bar"><div class="fill gold w27"></div></div>
+          </div>
+          <div class="save-badge"><span data-cv="73.3" data-d="1" data-pre="−">0</span><small>% RAM TIẾT KIỆM</small></div>
+        </div>
+        <div class="glass" style="padding:14px 18px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="chip">float32</span><span class="chip">int32</span><span class="chip">datetime64[us]</span>
+          <span class="chip">isna().sum() == 0</span><span class="chip">duplicated() == 0</span>
+        </div>
+      </div>
+      <div class="col">
+        <div class="badges">
+          <div class="badge"><span class="n">0</span><span class="l"><b>Dòng trùng lặp</b> — hoàn toàn &amp; theo timestamp (B2)</span></div>
+          <div class="badge"><span class="n">0</span><span class="l"><b>NaN · giá ≤ 0 · Volume &lt; 0</b> trên 2,9 triệu ô dữ liệu (B3)</span></div>
+          <div class="badge"><span class="n">8.520</span><span class="l"><b>Khoảng trống &gt; 15 phút</b> — 1,72% nến, gắn cờ Is_Gap (B4)</span></div>
+          <div class="badge alert"><span class="n">32 <small>ngày</small></span><span class="l"><b>Gap lớn nhất</b> — 09/2025 → 10/2025, dữ liệu bị khuyết</span></div>
+        </div>
+        <div class="glass" style="padding:16px 20px;display:flex;align-items:center;gap:14px">
+          <span class="mono" style="font-size:15px;color:var(--up)">✓</span>
+          <span style="font-size:14px;color:#C7CFDD">Sau toàn bộ các bước làm sạch: <b class="mono" style="color:var(--gold-hi)">494.235 nến giữ nguyên</b> — dữ liệu gốc Kaggle đã rất sạch.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 6 · C1 TREND ================= -->
+  <section class="slide" data-i="5">
+    <div class="head rv">
+      <div class="kicker">Mảng C · Biểu đồ — C1</div>
+      <div class="h2">Xu hướng 22 năm: từ <span class="gold">381</span> lên <span class="gold">5.586 USD</span></div>
+      <div class="hsub">Giá Close &amp; đường đỉnh tích lũy — Maximum Drawdown đo cú trượt sâu nhất lịch sử</div>
+    </div>
+    <div class="body rv">
+      <div class="calls">
+        <div class="co up"><span class="t">Đáy giá Close</span><span class="v">381,30 <small>USD</small></span><span class="d">15/06/2004 — nến đầu tiên của chuỗi dữ liệu</span></div>
+        <div class="co"><span class="t">Đỉnh giá Close</span><span class="v">5.585,90 <small>USD</small></span><span class="d">29/01/2026 — đỉnh nến High đạt 5.597,60</span></div>
+        <div class="co big"><span class="t">Tăng trưởng 22 năm</span><span class="v"><span data-cv="1365" data-pre="+" data-suf="%">0</span></span><span class="d">≈ 14,6 lần — tài sản tăng bền bỉ nhất thế hệ</span></div>
+        <div class="co dn"><span class="t">Maximum Drawdown</span><span class="v"><span data-cv="45.45" data-pre="−" data-d="2" data-suf="%">0</span></span><span class="d">03/12/2015 — từ đỉnh 2011, giá rơi gần một nửa</span></div>
+      </div>
+      <div class="chart-card"><img src="../charts/C1_Minh_trend_drawdown.png" alt="Biểu đồ xu hướng giá vàng và Maximum Drawdown 2004-2026"></div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 7 · C2 SESSIONS ================= -->
+  <section class="slide" data-i="6">
+    <div class="head rv">
+      <div class="kicker">Mảng C · Biểu đồ — C2</div>
+      <div class="h2">Thanh khoản &amp; biến động <span class="gold">theo phiên</span></div>
+      <div class="hsub">Phiên Á (00–07h) · Phiên Âu (08–14h) · Phiên Mỹ (15–23h) — theo múi giờ gốc của dataset</div>
+    </div>
+    <div class="body rv" style="flex-direction:column;gap:14px">
+      <div class="chart-card"><img src="../charts/C2_Bao_session_liquidity.png" alt="Biểu đồ thanh khoản và biến động theo phiên giao dịch"></div>
+      <div class="sess-row">
+        <div class="sess">
+          <span class="nm">PHIÊN Á · 00–07H</span>
+          <div class="vs"><span>VOL TB <b>615,6</b></span><span>TR <b>1,46</b></span></div>
+        </div>
+        <div class="sess eu">
+          <span class="nm">PHIÊN ÂU · 08–14H</span>
+          <div class="vs"><span>VOL TB <b>950,4</b></span><span>TR <b>1,90</b></span></div>
+        </div>
+        <div class="sess us">
+          <span class="tag">SÔI ĐỘNG NHẤT</span>
+          <span class="nm">PHIÊN MỸ · 15–23H</span>
+          <div class="vs"><span>VOL TB <b>1.315,7</b></span><span>TR <b>2,40</b></span></div>
+        </div>
+      </div>
+      <div class="peak-note">◆ Đỉnh thanh khoản &amp; biến động trong ngày: <b>16:00 – 17:00</b> — thời điểm London và New York giao nhau</div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 8 · C3 LOG RETURN ================= -->
+  <section class="slide" data-i="7">
+    <div class="head rv">
+      <div class="kicker">Mảng C · Biểu đồ — C3</div>
+      <div class="h2">Log-return: <span class="gold">đuôi dày</span> là có thật</div>
+      <div class="hsub">485.714 cặp nến 15 phút liên tiếp — so sánh với phân phối chuẩn Gauss</div>
+    </div>
+    <div class="body rv">
+      <div class="calls">
+        <div class="co"><span class="t">Mẫu hợp lệ</span><span class="v"><span data-cv="485714">0</span></span><span class="d">cặp nến liên tiếp, đã loại 8.520 bước nhảy gap</span></div>
+        <div class="co"><span class="t">Độ lệch chuẩn</span><span class="v">0,114<small>% / 15m</small></span><span class="d">mean ≈ 0 — thị trường hiệu quả từng nến</span></div>
+        <div class="co"><span class="t">Skewness</span><span class="v">−0,48</span><span class="d">đuôi trái hơi dài — sụt giảm dốc hơn tăng giá</span></div>
+        <div class="co big"><span class="t">Excess Kurtosis</span><span class="v"><span data-cv="39.38" data-d="2">0</span></span><span class="d">chuẩn là 0 — biến động cực đoan xảy ra nhiều hơn mọi dự báo</span></div>
+      </div>
+      <div class="chart-card"><img src="../charts/C3_Minh_log_return_dist.png" alt="Phân phối log return và kiểm tra fat tails"></div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 9 · C4 VOLUME / ATR ================= -->
+  <section class="slide" data-i="8">
+    <div class="head rv">
+      <div class="kicker">Mảng C · Biểu đồ — C4</div>
+      <div class="h2">Đột biến thanh khoản &amp; <span class="gold">ATR-14</span></div>
+      <div class="hsub">Robust Z-score (median/MAD) trên log1p(Volume) — chống nhiễu tốt hơn Z-score cổ điển</div>
+    </div>
+    <div class="body rv">
+      <div class="calls">
+        <div class="co big"><span class="t">Điểm bùng nổ thanh khoản</span><span class="v"><span data-cv="491">0</span></span><span class="d">cây nến có Robust Z &gt; 3 — tin tức, dữ liệu kinh tế</span></div>
+        <div class="co"><span class="t">ATR-14 trung bình</span><span class="v">1,97 <small>USD</small></span><span class="d">biên độ thật của một nến 15 phút</span></div>
+        <div class="co"><span class="t">ATR-14 lớn nhất</span><span class="v">88,68 <small>USD</small></span><span class="d">nến biến động cực đoan — giai đoạn sốt vàng</span></div>
+        <div class="co"><span class="t">Volume lớn nhất</span><span class="v">129.960</span><span class="d">gấp ~132 lần volume trung bình (988)</span></div>
+      </div>
+      <div class="chart-card"><img src="../charts/C4_Minh_volume_atr14.png" alt="Đột biến khối lượng và chỉ báo ATR-14"></div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 10 · D3 BENCH ================= -->
+  <section class="slide" data-i="9">
+    <div class="head rv">
+      <div class="kicker">Mảng D · Hiệu năng — D3</div>
+      <div class="h2">NumPy: nhanh hơn <span class="gold">636,9 lần</span></div>
+      <div class="hsub">Tính True Range trên 494.235 dòng — cùng kết quả, ba cách viết, một kẻ thắng tuyệt đối</div>
+    </div>
+    <div class="body rv">
+      <div class="calls">
+        <div class="co big"><span class="t">Gia tốc vs Pandas .apply()</span><span class="v"><span data-cv="636.9" data-d="1" data-suf="×">0</span></span><span class="d">và nhanh hơn vòng lặp for <b class="mono">59,4×</b></span></div>
+        <div class="brow"><span class="m">Pandas .apply()</span><div class="bar"><div class="fill2 red" style="width:100%"></div></div><span class="t" style="color:var(--dn)">3,9728 s</span></div>
+        <div class="brow"><span class="m">Vòng lặp for</span><div class="bar"><div class="fill2 amber" style="width:9.3%"></div></div><span class="t" style="color:var(--amb)">0,3708 s</span></div>
+        <div class="brow"><span class="m">NumPy vectorization</span><div class="bar"><div class="fill2 green" style="width:2.5%"></div></div><span class="t" style="color:var(--up)">0,0062 s</span></div>
+        <div class="bench-ok" style="opacity:1">✓ 3 phương pháp cho kết quả khớp nhau tuyệt đối</div>
+      </div>
+      <div class="chart-card"><img src="../charts/D3_Minh_numpy_pandas_bench.png" alt="Benchmark hiệu năng NumPy vs Pandas"></div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 11 · LIVE CODING ================= -->
+  <section class="slide" data-i="10">
+    <div class="head rv">
+      <div class="kicker">Live coding</div>
+      <div class="h2">Vector hóa <span class="gold">đúng cách</span></div>
+      <div class="hsub">Bí quyết đằng sau con số 636,9× — gõ thật, chạy thật</div>
+    </div>
+    <div class="body rv">
+      <div class="editor">
+        <div class="editor-bar">
+          <span class="tdot r"></span><span class="tdot y"></span><span class="tdot g"></span>
+          <span class="fn">true_range_vectorized.py</span>
+          <span class="lang">PYTHON</span>
+        </div>
+        <pre class="codeview" id="codeview"></pre>
+      </div>
+      <div class="bench-panel" id="bench">
+        <div class="glass" style="padding:18px 20px">
+          <div class="bench-big"><span data-cv="636.9" data-d="1" data-suf="×">0</span><small>nhanh hơn .apply()</small></div>
+        </div>
+        <div class="rows">
+          <div class="brow"><span class="m">Pandas .apply()</span><div class="bar"><div class="fill2 red" style="width:100%"></div></div><span class="t" style="color:var(--dn)">3,9728 s</span></div>
+          <div class="brow"><span class="m">Vòng lặp for</span><div class="bar"><div class="fill2 amber" style="width:9.3%"></div></div><span class="t" style="color:var(--amb)">0,3708 s</span></div>
+          <div class="brow"><span class="m">NumPy vectorization</span><div class="bar"><div class="fill2 green" style="width:2.5%"></div></div><span class="t" style="color:var(--up)">0,0062 s</span></div>
+        </div>
+        <div class="bench-ok">✓ Kết quả 3 phương pháp khớp nhau tuyệt đối</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SLIDE 12 · SCENARIOS 2027 ================= -->
+  <section class="slide" data-i="11">
+    <div class="head rv">
+      <div class="kicker">Mảng D · Dự báo — D4</div>
+      <div class="h2">Ba kịch bản giá vàng <span class="gold">2027</span></div>
+      <div class="hsub">Xây dựng từ chu kỳ lịch sử 2004–2026: đuôi dày, chu kỳ lãi suất, nhịp thanh khoản</div>
+    </div>
+    <div class="grid3 rv">
+      <div class="scen base">
+        <span class="tag2">KỊCH BẢN CƠ SỞ</span>
+        <h3>Đi ngang tích lũy</h3>
+        <p><b>Bối cảnh:</b> lạm phát hạ nhiệt chậm, lãi suất điều chỉnh thận trọng, thanh khoản duy trì.</p>
+        <p><b>Diễn biến:</b> giá dao động tích lũy quanh vùng đỉnh, tăng nhẹ; biến động ở mức trung bình như 2024–2025.</p>
+        <div class="arrow">XÁC SUẤT CAO NHẤT →</div>
+      </div>
+      <div class="scen bull">
+        <span class="tag2">KỊCH BẢN TÍCH CỰC</span>
+        <h3>Lập đỉnh lịch sử mới</h3>
+        <p><b>Bối cảnh:</b> nới lỏng tiền tệ, bất ổn địa chính trị, nhu cầu dự trữ vàng của các NHTW tăng.</p>
+        <p><b>Diễn biến:</b> đà tăng 2004–2026 tiếp diễn, giá vượt đỉnh 5.586 USD; thanh khoản phiên Mỹ bùng nổ.</p>
+        <div class="arrow" style="color:var(--up)">ĐỒNG THUẬN VỚI XU HƯỚNG 22 NĂM →</div>
+      </div>
+      <div class="scen bear">
+        <span class="tag2">KỊCH BẢN BẤT LỢI</span>
+        <h3>Điều chỉnh sâu</h3>
+        <p><b>Bối cảnh:</b> lãi suất neo cao, USD mạnh kéo dài, dòng tiền rời tài sản trú ẩn.</p>
+        <p><b>Diễn biến:</b> drawdown lớn kiểu 2013–2015; log-return đuôi dày cảnh báo cú giảm nhanh hơn dự báo.</p>
+        <div class="arrow" style="color:var(--dn)">MAX DD −45,45% LÀ TIỀN LỆ →</div>
+      </div>
+    </div>
+    <div class="disclaimer rv">⚠ Kịch bản tham khảo phục vụ học phần phân tích dữ liệu — <b>không phải khuyến nghị đầu tư.</b></div>
+  </section>
+
+  <!-- ================= SLIDE 13 · OUTRO + QR ================= -->
+  <section class="slide" data-i="12">
+    <div class="head rv">
+      <div class="kicker">Tổng kết</div>
+      <div class="h2">Bốn điều đọng lại từ <span class="gold">494.235 cây nến</span></div>
+      <div class="hsub">Mã nguồn toàn bộ dự án — quét QR để xem trên GitHub</div>
+    </div>
+    <div class="grid2 rv">
+      <div class="sum-list">
+        <div class="sitem"><span class="diamond">◆</span><p><b>Dữ liệu sạch tuyệt đối</b> — 0 trùng, 0 NaN, 0 lỗi OHLC; RAM giảm 73,3% nhờ ép kiểu float32/int32.</p></div>
+        <div class="sitem"><span class="diamond">◆</span><p><b>Xu hướng tăng trường kỳ +1.365%</b> — nhưng rủi ro thật: Max Drawdown −45,45% (2015).</p></div>
+        <div class="sitem"><span class="diamond">◆</span><p><b>Thanh khoản có nhịp</b> — phiên Mỹ dẫn đầu, đỉnh 16h–17h; 491 cú bùng nổ volume đánh dấu các sự kiện lớn.</p></div>
+        <div class="sitem"><span class="diamond">◆</span><p><b>Kỹ thuật tạo khác biệt</b> — NumPy vectorization nhanh hơn 636,9× so với .apply(); fat-tail kurtosis 39,38 buộc ta tôn trọng rủi ro.</p></div>
+      </div>
+      <div class="gold-card qr-card">
+        <div class="qrbox" id="qr"></div>
+        <div class="qr-url">github.com/ngoducmanh-nrd/<br>xauusd-15m-analysis</div>
+        <div class="qr-note">Toàn bộ 11 script · pipeline E2 · biểu đồ · tài liệu</div>
+      </div>
+    </div>
+    <div class="thanks rv">Cảm ơn thầy và các bạn đã lắng nghe — <b>AURUM · 2026</b></div>
+  </section>
+
+  <!-- ================= CHROME ================= -->
+  <div class="chrome">
+    <span class="hint">← → / SPACE CHUYỂN SLIDE · CLICK ĐỂ TIẾP</span>
+    <div class="ptrack"><div class="pfill" id="progress"></div></div>
+    <span class="counter" id="counter">01 / 13</span>
+    <button class="navbtn" id="prevBtn" title="Slide trước">‹</button>
+    <button class="navbtn" id="nextBtn" title="Slide tiếp">›</button>
+  </div>
+
+
+</div>
+<script src="qrcode.min.js"></script>
+<script>
+/* ============ 16:9 AUTO-SCALE ============ */
+(function(){
+  var stage=document.getElementById('stage');
+  function fit(){
+    var s=Math.min(window.innerWidth/1280, window.innerHeight/720);
+    stage.style.transform='scale('+s+')';
+  }
+  window.addEventListener('resize',fit); fit();
+})();
+
+/* ============ NAVIGATION ============ */
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide'));
+  var N=slides.length, cur=0;
+  var counterEl=document.getElementById('counter');
+  var progressEl=document.getElementById('progress');
+  var termInt=null, typeInt=null, typed=0, benchFired=false;
+
+  function pad(n){return (n<10?'0':'')+n;}
+
+  function countUp(el){
+    var target=parseFloat(el.getAttribute('data-cv'));
+    var dec=parseInt(el.getAttribute('data-d')||'0',10);
+    var pre=el.getAttribute('data-pre')||'';
+    var suf=el.getAttribute('data-suf')||'';
+    var dur=1300, t0=null;
+    function frame(t){
+      if(t0===null)t0=t;
+      var p=Math.min(1,(t-t0)/dur);
+      p=1-Math.pow(1-p,3);
+      var v=target*p;
+      el.textContent=pre+v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf;
+      if(p<1)requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---- terminal slide (i=3) ---- */
+  function playTerminal(){
+    if(termInt)clearInterval(termInt);
+    var lines=document.querySelectorAll('#term .tline');
+    for(var i=0;i<lines.length;i++)lines[i].classList.remove('show');
+    var k=0;
+    termInt=setInterval(function(){
+      if(k<lines.length)lines[k].classList.add('show');
+      k++;
+      if(k>lines.length)clearInterval(termInt);
+    },230);
+  }
+
+  /* ---- live coding slide (i=10) ---- */
+  var CODE=[
+    'import numpy as np',
+    '',
+    '# True Range — 3 cach tinh, cung 1 ket qua',
+    '# apply(): 3.9728 s | for: 0.3708 s | NumPy: 0.0062 s',
+    '',
+    'tr = np.empty(n, dtype=np.float64)',
+    'tr[0] = high[0] - low[0]',
+    'tr[1:] = np.maximum.reduce([',
+    '    high[1:] - low[1:],',
+    '    np.abs(high[1:] - close[:-1]),',
+    '    np.abs(low[1:]  - close[:-1]),',
+    '])'
+  ];
+  var TOTAL=0;
+  for(var i=0;i<CODE.length;i++)TOTAL+=CODE[i].length+1;
+  var codeview=document.getElementById('codeview');
+  var bench=document.getElementById('bench');
+
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function hlLine(line){
+    if(line.replace(/^\s+/,'').charAt(0)==='#')return '<span class="c">'+esc(line)+'</span>';
+    var s=esc(line);
+    s=s.replace(/\b(import|as|def|return|for|in|if|else|range|max)\b/g,'<span class="k">$1</span>');
+    s=s.replace(/(np\.[A-Za-z_]+)/g,'<span class="f">$1</span>');
+    s=s.replace(/\b(\d+\.?\d*)\b/g,'<span class="n">$1</span>');
+    s=s.replace(/\b(numpy|high|low|close|df|tr|i|n)\b/g,'<span class="v">$1</span>');
+    return s;
+  }
+  function renderTyped(){
+    var rem=typed, out='';
+    for(var i=0;i<CODE.length;i++){
+      if(rem<=0)break;
+      var take=Math.min(CODE[i].length,rem);
+      out+=hlLine(CODE[i].slice(0,take));
+      if(take<CODE[i].length)break;
+      out+='\n';
+      rem-=take;
+    }
+    var done=typed>=TOTAL;
+    codeview.innerHTML=out+(done?'':'<span class="caret"></span>');
+    return done;
+  }
+  function finishBench(){
+    var rows=bench.querySelectorAll('.brow');
+    for(var i=0;i<rows.length;i++){
+      (function(el){setTimeout(function(){el.classList.add('show');},400+i*260);})(rows[i]);
+    }
+    bench.classList.add('done');
+    setTimeout(function(){
+      var big=bench.querySelector('[data-cv]');
+      if(big)countUp(big);
+    },900);
+  }
+  function playTyping(){
+    if(typeInt)clearInterval(typeInt);
+    typed=0;benchFired=false;
+    bench.classList.remove('done');
+    var rows=bench.querySelectorAll('.brow');
+    for(var i=0;i<rows.length;i++)rows[i].classList.remove('show');
+    var big=bench.querySelector('[data-cv]');
+    if(big)big.textContent='0';
+    codeview.innerHTML='<span class="caret"></span>';
+    typeInt=setInterval(function(){
+      typed+=2;
+      var done=renderTyped();
+      if(done&&!benchFired){
+        benchFired=true;
+        clearInterval(typeInt);
+        finishBench();
+      }
+    },16);
+  }
+
+  /* ---- activate ---- */
+  function activate(i){
+    cur=i;
+    for(var k=0;k<N;k++)slides[k].classList.toggle('active',k===i);
+    var s=slides[i];
+    var rvs=s.querySelectorAll('.rv');
+    for(var r=0;r<rvs.length;r++){
+      (function(el,idx){
+        el.style.animation='none';
+        void el.offsetWidth;
+        el.style.animationDelay=(120+idx*85)+'ms';
+        el.style.animation='';
+      })(rvs[r],r);
+    }
+    var cvs=s.querySelectorAll('[data-cv]');
+    for(var c=0;c<cvs.length;c++){
+      if(bench.contains(cvs[c]))continue;
+      countUp(cvs[c]);
+    }
+    if(i===3)playTerminal();
+    if(i===10)playTyping();
+    counterEl.textContent=pad(i+1)+' / '+pad(N);
+    progressEl.style.width=((i+1)/N*100)+'%';
+  }
+  function next(){activate(Math.min(cur+1,N-1));}
+  function prev(){activate(Math.max(cur-1,0));}
+
+  document.getElementById('nextBtn').addEventListener('click',function(e){e.stopPropagation();next();});
+  document.getElementById('prevBtn').addEventListener('click',function(e){e.stopPropagation();prev();});
+  document.getElementById('stage').addEventListener('click',function(){next();});
+  window.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();next();}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();prev();}
+    else if(e.key==='Home'){e.preventDefault();activate(0);}
+    else if(e.key==='End'){e.preventDefault();activate(N-1);}
+  });
+
+  activate(0);
+})();
+
+/* ============ QR CODE (offline, client-side) ============ */
+(function(){
+  var REPO='https://github.com/ngoducmanh-nrd/xauusd-15m-analysis';
+  var el=document.getElementById('qr');
+  try{
+    if(typeof qrcode==='function'){
+      var q=qrcode(0,'M');
+      q.addData(REPO);
+      q.make();
+      el.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true});
+    }else{
+      el.innerHTML='<a href="'+REPO+'" target="_blank" rel="noopener">'+REPO+'</a>';
+    }
+  }catch(err){
+    el.innerHTML='<a href="'+REPO+'" target="_blank" rel="noopener">'+REPO+'</a>';
+  }
+})();
+</script>
+</body>
+</html>
