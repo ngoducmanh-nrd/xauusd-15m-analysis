@@ -2,6 +2,9 @@
 
 
 def analyze_monthly_yearly(df):
+    if df.empty:
+        raise ValueError("Không thể phân tích dataset rỗng.")
+
     monthly = (
         df.groupby("Year_Month", observed=True)
         .agg(
