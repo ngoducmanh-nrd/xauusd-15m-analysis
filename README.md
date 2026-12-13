@@ -5,10 +5,10 @@
 ## 1. Cấu trúc thư mục & Trạng thái code (`src/`)
 - `src/step1_audit.py` (**Mạnh - Đã xong**): Đọc dữ liệu, kiểm tra `shape` (`494,235 x 6`), `isnull().sum()`, `duplicated().sum()`, `iloc[:5]`.
 - `src/step2_clean.py` (**Mạnh - Đã xong**): Lọc trùng/null/giá lỗi, ép kiểu `astype` (`float32`, `int32`, `category`), xuất `data/processed/xau_15m_clean.csv`.
-- `src/step3_analyze.py` (**Minh - Khung TODO**): Nhận `df_clean`, phân tích `groupby` tháng/năm & tìm đỉnh/đáy bằng `loc`.
-- `src/step4_charts.py` (**Minh - Khung TODO**): Vẽ 3 biểu đồ đơn giản lưu vào `charts/`.
-- `src/main_pipeline.py` (**Bảo - Khung TODO**): Gọi nối tiếp 4 bước trên.
-- `docs_slides/`: Chứa các file báo cáo Word (`.docx`) và Slide (`.pptx`).
+- `src/step3_analyze.py` (**Minh - Đã xong**): Nhận `df_clean`, phân tích `groupby` tháng/năm/phiên & tìm đỉnh/đáy bằng `loc` / `idxmax` / `idxmin`.
+- `src/step4_charts.py` (**Minh - Đã xong**): Vẽ 3 biểu đồ đơn giản lưu vào `charts/`.
+- `src/main_pipeline.py` (**Bảo - Đã xong**): Gọi nối tiếp 4 bước trên trong ~4.5–7.5 giây.
+- `docs_slides/`: Chứa các file báo cáo Word (`.docx`) và Slide thuyết trình (`Slide_Simplify.html`, `Slide_Simplify.md`).
 
 ## 2. Hướng dẫn cài đặt môi trường (VS Code / PowerShell)
 
@@ -42,5 +42,10 @@ python src/main_pipeline.py
 ```powershell
 python src/step1_audit.py
 python src/step2_clean.py
+python src/step3_analyze.py
+python src/step4_charts.py
 ```
-*(Sau khi chạy `step2_clean.py` hoặc `main_pipeline.py`, file sạch sẽ được tạo tại `data/processed/xau_15m_clean.csv`.)*
+*(Sau khi chạy `step2_clean.py` hoặc `main_pipeline.py`, file sạch sẽ được tạo tại `data/processed/xau_15m_clean.csv` và 3 biểu đồ được lưu tại `charts/`.)*
+
+- **Mở Slide thuyết trình HTML:**
+Mở trực tiếp [docs_slides/Slide_Simplify.html](docs_slides/Slide_Simplify.html) bằng trình duyệt (dùng `←`/`→` để chuyển slide, `G` để xem lưới slide, `F` để chiếu toàn màn hình, bấm vào biểu đồ để phóng to).
