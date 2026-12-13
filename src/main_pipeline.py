@@ -1,6 +1,14 @@
-"""Pipeline tổng hợp: nối các hàm từ Step 1 -> Step 4 (Bảo)."""
+"""Pipeline tổng hợp: chạy nối tiếp Step 1 -> Step 4 (Bảo)."""
 
+import os
 import sys
+import time
+
+os.environ.setdefault("MPLBACKEND", "Agg")
+
+SRC_DIR = os.path.dirname(os.path.abspath(__file__))
+if SRC_DIR not in sys.path:
+    sys.path.insert(0, SRC_DIR)
 
 from step1_audit import audit_dataset, load_raw_data
 from step2_clean import clean_and_optimize
@@ -8,22 +16,48 @@ from step3_analyze import analyze_monthly_yearly
 from step4_charts import plot_charts
 
 
-def main():
+def run_pipeline(
+    raw_path="data/raw/XAU_15m_data.csv",
+    clean_path="data/processed/xau_15m_clean.csv",
+    charts_dir="charts",
+):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
-    df_raw = load_raw_data("data/raw/XAU_15m_data.csv")
+    t_total = time.perf_counter()
+    print("=== MAIN PIPELINE: XAU/USD 15M DATA ANALYSIS ===")
+
+    t0 = time.perf_counter()
+    df_raw = load_raw_data(raw_path)
     if df_raw is None:
         return 1
+    df_audited = audit_dataset(df_raw, raw_path)
+    print(f"[Hoàn thành Step 1] ({time.perf_counter() - t0:.2f}s)")
 
-    df_audited = audit_dataset(df_raw)
-    df_clean = clean_and_optimize(df_audited)
-    summary = analyze_monthly_yearly(df_clean)
-    plot_charts(df_clean, summary)
+    t0 = time.perf_counter()
+    df_clean = clean_and_optimize(df_audited, out_path=clean_path)
+    print(f"[Hoàn thành Step 2] ({time.perf_counter() - t0:.2f}s)")
 
-    print("[Pipeline - Demo] Đã chạy nối xong 4 bước!")
+    print("\n=== STEP 3: PHÂN TÍCH GROUPBY & LOC ===")
+    t0 = time.perf_counter()
+    summary = None
+    try:
+        summary = analyze_monthly_yearly(df_clean)
+        print(f"[Hoàn thành Step 3] ({time.perf_counter() - t0:.2f}s)")
+    except Exception as err:
+        print(f"[Cảnh báo Step 3] Bỏ qua do lỗi: {err}")
+
+    print("\n=== STEP 4: XUẤT BIỂU ĐỒ MATPLOTLIB ===")
+    t0 = time.perf_counter()
+    try:
+        plot_charts(df_clean, summary, out_dir=charts_dir)
+        print(f"[Hoàn thành Step 4] ({time.perf_counter() - t0:.2f}s)")
+    except Exception as err:
+        print(f"[Cảnh báo Step 4] Bỏ qua do lỗi: {err}")
+
+    print(f"\n=== HOÀN TẤT TOÀN BỘ PIPELINE ({time.perf_counter() - t_total:.2f}s) ===")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(run_pipeline())
