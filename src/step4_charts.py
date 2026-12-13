@@ -5,6 +5,9 @@ import matplotlib.pyplot as plt
 
 
 def plot_charts(df, summary=None, out_dir="charts"):
+    if df.empty:
+        raise ValueError("Không thể vẽ biểu đồ từ dataset rỗng.")
+
     os.makedirs(out_dir, exist_ok=True)
 
     if summary is None:
