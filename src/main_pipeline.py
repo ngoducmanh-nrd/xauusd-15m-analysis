@@ -40,12 +40,12 @@ def run_pipeline(
 
     print("\n=== STEP 3: PHÂN TÍCH GROUPBY & LOC ===")
     t0 = time.perf_counter()
-    summary = None
     try:
         summary = analyze_monthly_yearly(df_clean)
         print(f"[Hoàn thành Step 3] ({time.perf_counter() - t0:.2f}s)")
     except Exception as err:
-        print(f"[Cảnh báo Step 3] Bỏ qua do lỗi: {err}")
+        print(f"[Lỗi Step 3] Dừng pipeline: {err}", file=sys.stderr)
+        return 1
 
     print("\n=== STEP 4: XUẤT BIỂU ĐỒ MATPLOTLIB ===")
     t0 = time.perf_counter()
@@ -53,7 +53,8 @@ def run_pipeline(
         plot_charts(df_clean, summary, out_dir=charts_dir)
         print(f"[Hoàn thành Step 4] ({time.perf_counter() - t0:.2f}s)")
     except Exception as err:
-        print(f"[Cảnh báo Step 4] Bỏ qua do lỗi: {err}")
+        print(f"[Lỗi Step 4] Dừng pipeline: {err}", file=sys.stderr)
+        return 1
 
     print(f"\n=== HOÀN TẤT TOÀN BỘ PIPELINE ({time.perf_counter() - t_total:.2f}s) ===")
     return 0
