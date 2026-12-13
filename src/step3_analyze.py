@@ -2,11 +2,75 @@
 
 
 def analyze_monthly_yearly(df):
-    # TODO 1: Dùng groupby("Year_Month") tính trung bình Close, max High, min Low
-    # TODO 2: Dùng loc + idxmax() / idxmin() tìm tháng giá vàng cao nhất & thấp nhất
-    # TODO 3: Thống kê theo cột category (Session, Candle_Type)
-    print(f"[Step 3 - Demo] Nhận {len(df):,} dòng từ Step 2 để phân tích groupby / loc")
-    return {"total_rows": len(df)}
+    monthly = (
+        df.groupby("Year_Month", observed=True)
+        .agg(
+            Close_Mean=("Close", "mean"),
+            High_Max=("High", "max"),
+            Low_Min=("Low", "min"),
+        )
+        .reset_index()
+    )
+
+    yearly = (
+        df.groupby("Year", observed=True)
+        .agg(
+            Close_Mean=("Close", "mean"),
+            High_Max=("High", "max"),
+            Low_Min=("Low", "min"),
+            Volume_Mean=("Volume", "mean"),
+        )
+        .reset_index()
+    )
+
+    session_stats = (
+        df.groupby("Session", observed=True)
+        .agg(Row_Count=("Date", "count"), Volume_Mean=("Volume", "mean"))
+        .reset_index()
+    )
+
+    candle_stats = (
+        df.groupby("Candle_Type", observed=True)
+        .agg(Row_Count=("Date", "count"))
+        .reset_index()
+    )
+    candle_stats["Percentage"] = candle_stats["Row_Count"] / len(df) * 100
+
+    volume_year_session = (
+        df.groupby(["Year", "Session"], observed=True)["Volume"]
+        .mean()
+        .reset_index(name="Volume_Mean")
+    )
+
+    highest_month = monthly.loc[monthly["Close_Mean"].idxmax()]
+    lowest_month = monthly.loc[monthly["Close_Mean"].idxmin()]
+
+    summary = {
+        "total_rows": len(df),
+        "monthly": monthly,
+        "yearly": yearly,
+        "session_stats": session_stats,
+        "candle_stats": candle_stats,
+        "volume_year_session": volume_year_session,
+        "highest_month": highest_month,
+        "lowest_month": lowest_month,
+    }
+
+    print("\n=== STEP 3: PHÂN TÍCH THEO THÁNG, NĂM, PHIÊN VÀ LOẠI NẾN ===")
+    print(f"Tổng số dòng: {len(df):,}")
+    print(
+        "Tháng có giá đóng cửa trung bình cao nhất:",
+        f"{highest_month['Year_Month']} ({highest_month['Close_Mean']:.2f} USD)",
+    )
+    print(
+        "Tháng có giá đóng cửa trung bình thấp nhất:",
+        f"{lowest_month['Year_Month']} ({lowest_month['Close_Mean']:.2f} USD)",
+    )
+    print("\nThống kê theo phiên:")
+    print(session_stats.to_string(index=False))
+    print("\nTỷ lệ loại nến:")
+    print(candle_stats.to_string(index=False))
+    return summary
 
 
 if __name__ == "__main__":
