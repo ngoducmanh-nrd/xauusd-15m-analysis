@@ -1,70 +1,51 @@
-# XAU/USD 15m Data Analysis & Processing
+# XAU/USD 15m Data Analysis (Bản Tinh Gọn)
 
-Đồ án phân tích dữ liệu giá vàng khung 15 phút (`XAU_15m_data.csv`) phục vụ báo cáo nháp **11/12/2026** và hạn nộp **15/12/2026**.
+Đồ án phân tích dữ liệu giá vàng khung 15 phút (`XAU_15m_data.csv`), tập trung vào các kỹ thuật Pandas & Matplotlib cơ bản (`shape`, `isnull`, `duplicated`, `astype` / `category`, `groupby`, `loc` / `iloc`) để phục vụ **Báo cáo & Slide thuyết trình**.
 
-## 1. Thành viên & Phân công (Mỗi người 5 việc - 25%)
-- **Mạnh (Trưởng nhóm):** Quy mô dataset (`A1`), schema (`A2`), nạp dữ liệu & tối ưu bộ nhớ (`B1`), kịch bản/dự báo 2027 (`D4`), báo cáo nháp (`E4`).
-- **Bảo:** Lọc trùng (`B2`), xử lý null & xuất file sạch (`B3`), kiểm toán OHLC & time gap (`B4`), biểu đồ phiên (`C2`), chuẩn hóa pipeline script (`E2`).
-- **Minh:** Thống kê mô tả (`A3`), biểu đồ xu hướng & drawdown (`C1`), phân phối log return (`C3`), volume & ATR-14 (`C4`), benchmark NumPy vs Pandas (`D3`).
-- **Bảo Bảo:** Pitching (`A4`), report số liệu (`D1`), analysis biến động (`D2`), slide nháp (`E3`), slide hoàn thiện (`E1`).
+## 1. Cấu trúc thư mục & Trạng thái code (`src/`)
+- `src/step1_audit.py` (**Mạnh - Đã xong**): Đọc dữ liệu, kiểm tra `shape` (`494,235 x 6`), `isnull().sum()`, `duplicated().sum()`, `iloc[:5]`.
+- `src/step2_clean.py` (**Mạnh - Đã xong**): Lọc trùng/null/giá lỗi, ép kiểu `astype` (`float32`, `int32`, `category`), xuất `data/processed/xau_15m_clean.csv`.
+- `src/step3_analyze.py` (**Minh - Đã xong**): Nhận `df_clean`, phân tích `groupby` tháng/năm/phiên & tìm đỉnh/đáy bằng `loc` / `idxmax` / `idxmin`.
+- `src/step4_charts.py` (**Minh - Đã xong**): Vẽ 3 biểu đồ đơn giản lưu vào `charts/`.
+- `src/main_pipeline.py` (**Bảo - Đã xong**): Gọi nối tiếp 4 bước trên trong ~4.5–7.5 giây.
+- `docs_slides/`: Chứa các file báo cáo Word (`.docx`) và Slide thuyết trình (`Slide_Simplify.html`, `Slide_Simplify.md`).
 
-## 2. Cấu trúc thư mục & Vị trí đặt file dữ liệu (CSV)
-
-> **Lưu ý quan trọng:** Các file `.csv` có dung lượng lớn nên được cấu hình trong `.gitignore` (không push trực tiếp lên GitHub). Sau khi `git clone`, mỗi thành viên tự tải và đặt file CSV vào đúng thư mục bên dưới:
-
-```text
-xauusd-15m-analysis/
-├── data/
-│   ├── raw/
-│   │   └── XAU_15m_data.csv          <-- ĐẶT FILE CSV GỐC TẠI ĐÂY (tải từ link nhóm/Kaggle)
-│   └── processed/
-│       └── B3_Bao_data_clean.csv     <-- File CSV sạch do Bảo xuất ra (cả nhóm dùng chung)
-├── src/                              <-- Toàn bộ script Python (.py)
-├── charts/                           <-- Ảnh biểu đồ (.png) xuất ra để ghép Slide
-├── docs_slides/                      <-- File Word (.docx) & Slide (.pptx)
-├── requirements.txt
-└── README.md
-
-```
-
-## 3. Quy ước đặt tên file
-
-`[Mã_việc]_[Tên_người]_[Mô_tả].[đuôi]`
-
-Ví dụ: `A1_Manh_dataset_audit.py`, `B3_Bao_data_clean.csv`, `C1_Minh_trend_drawdown.png`.
-
-## 4. Cách khởi tạo môi trường & chạy trên VS Code (PowerShell)
+## 2. Hướng dẫn cài đặt môi trường (VS Code / PowerShell)
 
 ### Bước 1: Tạo môi trường ảo & cài thư viện
+Mở terminal tại thư mục gốc dự án (`xau-15m-analysis`):
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-
 ```
 
-*(Nếu PowerShell chặn chạy script, chạy lệnh `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` rồi kích hoạt lại `.venv`).*
-
-### Bước 2: Kiểm tra vị trí file CSV gốc
-
-Đảm bảo file gốc nằm đúng tại:
-`data/raw/XAU_15m_data.csv`
-
-### Bước 3: Chạy script từ thư mục gốc dự án
-
+*(Nếu PowerShell báo chặn chạy script, chạy lệnh sau rồi kích hoạt lại `.venv`:)*
 ```powershell
-python src/A1_Manh_dataset_audit.py
-python src/B1_Manh_memory_opt.py
-
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
 
-## 5. Quy trình Git cho nhóm
+### Bước 2: Kiểm tra file dữ liệu gốc
+Đảm bảo file CSV gốc nằm đúng đường dẫn:
+```text
+data/raw/XAU_15m_data.csv
+```
 
+## 3. Cách chạy code
+- **Chạy toàn bộ pipeline nối 4 bước:**
 ```powershell
-git checkout -b ngoducmanh-nrd/a1-b1
-git add .
-git commit -m "feat(A1-B1): kiem tra dataset va toi uu bo nho"
-git push -u origin ngoducmanh-nrd/a1-b1
-
+python src/main_pipeline.py
 ```
+
+- **Hoặc chạy lẻ từng bước:**
+```powershell
+python src/step1_audit.py
+python src/step2_clean.py
+python src/step3_analyze.py
+python src/step4_charts.py
+```
+*(Sau khi chạy `step2_clean.py` hoặc `main_pipeline.py`, file sạch sẽ được tạo tại `data/processed/xau_15m_clean.csv` và 3 biểu đồ được lưu tại `charts/`.)*
+
+- **Mở Slide thuyết trình HTML:**
+Mở trực tiếp [docs_slides/Slide_Simplify.html](docs_slides/Slide_Simplify.html) bằng trình duyệt (dùng `←`/`→` để chuyển slide, `G` để xem lưới slide, `F` để chiếu toàn màn hình, bấm vào biểu đồ để phóng to).
